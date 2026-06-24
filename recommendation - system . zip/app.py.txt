@@ -1,0 +1,48 @@
+import streamlit as st
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+st.set_page_config(page_title="Movie Recommender", page_icon="🎬")
+st.title("🎬 AI Project #7: Recommendation System")
+st.write("Content-Based Filtering using Cosine Similarity")
+
+# Movie Dataset from your Step 5
+movies_data = {
+    'title': ['Avatar', 'Titanic', 'Inception', 'Interstellar', 'The Martian', 'Gravity', 'Dune', 'Oblivion'],
+    'genre': ['Sci-Fi Action Adventure', 'Romance Drama', 'Sci-Fi Action Thriller',
+              'Sci-Fi Drama Adventure', 'Sci-Fi Drama', 'Sci-Fi Thriller',
+              'Sci-Fi Adventure', 'Sci-Fi Action']
+}
+movies = pd.DataFrame(movies_data)
+
+# Step 5: Convert genres into vectors
+vectorizer = TfidfVectorizer()
+movie_vectors = vectorizer.fit_transform(movies["genre"])
+
+# Step 6: Find Similar Movies
+similarity = cosine_similarity(movie_vectors)
+
+# Step 7: Generate Recommendations
+def recommend(movie_name):
+    movie_index = movies[movies["title"] == movie_name].index[0]
+    scores = list(enumerate(similarity[movie_index]))
+    scores = sorted(scores, key=lambda x:x[1], reverse=True)
+    return [movies.iloc[i[0]]['title'] for i in scores[1:6]]
+
+# Step 8: Build Streamlit Interface
+movie_list = movies['title'].values
+movie = st.selectbox("Select a Movie You Like", movie_list)
+
+if st.button("Get Recommendations"):
+    recommendations = recommend(movie)
+    st.subheader("You might also like:")
+    for rec in recommendations:
+        st.write(f"👉 {rec}")
+
+# Step 9: Add User Ratings
+rating = st.slider("Rate this movie", 1, 5, 3)
+st.write(f"You rated {movie}: {rating} ⭐")
+
+st.markdown("---")
+st.caption("Built with Python, Scikit-learn, Streamlit")
